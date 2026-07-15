@@ -88,8 +88,10 @@ const DonorDashboard = () => {
   try {
     const user = JSON.parse(localStorage.getItem("user"));
 
-    const data = new FormData();
+    console.log("User:", user);
+    console.log("Selected File:", selectedFile);
 
+    const data = new FormData();
     data.append("file", selectedFile);
     data.append("donor", user._id);
 
@@ -101,29 +103,103 @@ const DonorDashboard = () => {
       }
     );
 
+    console.log("Status:", response.status);
+
     const result = await response.json();
 
+    console.log("Response:", result);
+
     if (result.success) {
-      alert("CSV Uploaded Successfully");
+      alert(result.message);
+
       fetchFoods();
+
+      setSelectedFile(null);
+
+      document.getElementById("closeModal").click();
     } else {
       alert(result.message);
     }
   } catch (error) {
-    console.log(error);
+    console.error("Upload Error:", error);
   }
 };
 
-const handleScan = (value) => {
-  setFormData({
-    ...formData,
-    foodName: value,
-  });
+
+const handleScan = async (barcode) => {
+  try {
+    console.log("Scanned Barcode:", barcode);
+
+    const response = await fetch(
+      `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`
+    );
+
+    const data = await response.json();
+
+    if (data.status === 1) {
+      const product = data.product;
+
+      // Convert Open Food Facts category to your categories
+      let category = "Snacks";
+
+      const categories = (
+        product.categories || ""
+      ).toLowerCase();
+
+      if (
+        categories.includes("milk") ||
+        categories.includes("dairy")
+      ) {
+        category = "Dairy";
+      } else if (
+        categories.includes("fruit")
+      ) {
+        category = "Fruits";
+      } else if (
+        categories.includes("vegetable")
+      ) {
+        category = "Vegetables";
+      } else if (
+        categories.includes("drink") ||
+        categories.includes("juice") ||
+        categories.includes("beverage")
+      ) {
+        category = "Beverages";
+      } else if (
+        categories.includes("bread") ||
+        categories.includes("cake") ||
+        categories.includes("bakery")
+      ) {
+        category = "Bakery";
+      }
+
+      setFormData((prev) => ({
+        ...prev,
+        foodName:
+          product.product_name || "",
+        category: category,
+      }));
+
+      alert("Product Found!");
+    } else {
+      alert(
+        "Product not found.\nPlease enter details manually."
+      );
+
+      setFormData((prev) => ({
+        ...prev,
+        foodName: "",
+      }));
+    }
+  } catch (error) {
+    console.error(error);
+
+    alert("Unable to fetch product details.");
+  }
 
   setShowScanner(false);
-
-  alert("Scanned Successfully");
 };
+
 
   const logout = () => {
     localStorage.removeItem("token");

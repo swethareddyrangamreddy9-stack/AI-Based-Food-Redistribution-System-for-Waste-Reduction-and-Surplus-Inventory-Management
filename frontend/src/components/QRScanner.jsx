@@ -8,7 +8,11 @@ const QRScanner = ({ onScan }) => {
         width={400}
         height={300}
         onUpdate={(err, result) => {
+          console.log("Error:", err);
+          console.log("Result:", result);
+
           if (result) {
+            console.log("Barcode:", result.text);
             onScan(result.text);
           }
         }}

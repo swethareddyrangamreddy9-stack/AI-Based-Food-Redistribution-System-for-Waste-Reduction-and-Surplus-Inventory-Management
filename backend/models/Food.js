@@ -50,6 +50,25 @@ const foodSchema = new mongoose.Schema(
       enum: ["Available", "Accepted", "Picked Up", "Delivered"],
       default: "Available",
     },
+    acceptedBy: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "User",
+  default: null,
+},
+
+acceptedAt: {
+  type: Date,
+  default: null,
+},
+pickupDate: {
+  type: Date,
+  default: null,
+},
+
+pickupTime: {
+  type: String,
+  default: "",
+},
   },
   {
     timestamps: true,
