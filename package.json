@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "AI-Based Food Redistribution System for Waste Reduction and Surplus Inventory Management",
   "scripts": {
-    "postinstall": "cd backend && npm install && cd ../frontend && npm install",
-    "build": "cd frontend && npm run build",
+    "postinstall": "cd backend && npm install --production && cd ../frontend && npm install --include=dev",
+    "build": "cd frontend && npx vite build",
     "start": "cd backend && node server.js"
   },
   "engines": {
